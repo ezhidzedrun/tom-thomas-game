@@ -143,6 +143,11 @@ function drawText(txt,sx,sy,sc,col){
   }
 }
 
+function drawCenteredText(txt,cy,sc,col){
+  const w=mul(txt.length*6-1,sc);
+  drawText(txt,Math.round((canvas.width-w)/2),cy,sc,col);
+}
+
 function drawCar(x,y,ps,palName,sh,flip){
   const pal=PAL[palName],ox=Math.round(x-mul(15,ps)/2),oy=Math.round(y-mul(19,ps)/2);
   if(sh){
@@ -170,6 +175,7 @@ startBest=bestScore;
 const enemies=new Array();
 function moveLeft(){if(!over&&pLane>0){pLane--;playMoveSound();}}
 function moveRight(){if(!over&&pLane<2){pLane++;playMoveSound();}}
+function canSkipGameOver(){return !(isMobile&&overTimer<3);}
 function onUserInteract(){
 if(isMobile&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
 initAudio();unlockTracks();if(!over&&cd<=0&&bg1.paused&&bg2.paused&&bg3.paused)startBg();
@@ -190,7 +196,7 @@ if(e.code==='ArrowDown'||e.code==='KeyS'||e.code==='Numpad2')brake=false;
 });
 function bindTouch(id,onStart,onEnd){
 const el=document.getElementById(id);
-el.addEventListener('touchstart',e=>{e.preventDefault();onUserInteract();if(over){reset();return;}onStart();},{passive:false});
+el.addEventListener('touchstart',e=>{e.preventDefault();onUserInteract();if(over){if(canSkipGameOver())reset();return;}onStart();},{passive:false});
 if(onEnd){
 el.addEventListener('touchend',e=>{e.preventDefault();onEnd();},{passive:false});
 el.addEventListener('touchcancel',e=>{e.preventDefault();onEnd();},{passive:false});
@@ -200,7 +206,7 @@ bindTouch('btnL',moveLeft);
 bindTouch('btnR',moveRight);
 bindTouch('btnUp',()=>{accel=true;},()=>{accel=false;});
 bindTouch('btnDown',()=>{brake=true;},()=>{brake=false;});
-canvas.addEventListener('touchstart',e=>{e.preventDefault();onUserInteract();if(over)reset();},{passive:false});
+canvas.addEventListener('touchstart',e=>{e.preventDefault();onUserInteract();if(over&&canSkipGameOver())reset();},{passive:false});
 function reset(){
 failAudio.pause();failAudio.currentTime=0;startAudio.pause();startAudio.currentTime=0;bestAudio.pause();bestAudio.currentTime=0;stopBg();
 pLane=1;pX=400;lTimer=0;enemies.length=0;speed=START_SPD;score=0;startBest=bestScore;bestBeaten=false;sTimer=0.5;over=false;overTimer=0;angelY=520;accel=false;brake=false;cd=3.0;lastBeep=4;safeT=3.0;goT=0;
@@ -277,10 +283,10 @@ function draw(){
 const scStr=String(Math.floor(score)),bsStr=String(bestScore);
 if(over){
 ctx.fillStyle='#9e9b17';ctx.fillRect(0,0,800,450);
-if(Math.floor(overTimer)%2===0)drawText('GAME OVER',82,70,12,'#5e4b08');
-drawText('SCORE:'+scStr,16,385,3,'#5e4b08');
-drawText('BEST:'+bsStr,16,415,3,'#5e4b08');
-drawAngel(400,angelY,overTimer);return;
+if(Math.floor(overTimer)%2===0)drawText('GAME OVER',82,58,12,'#5e4b08');
+drawCenteredText('SCORE:'+scStr,168,3,'#5e4b08');
+drawCenteredText('BEST:'+bsStr,198,3,'#5e4b08');
+drawAngel(400,angelY+55,overTimer);return;
 }
 ctx.fillStyle='#5c940d';ctx.fillRect(0,0,800,450);
 ctx.fillStyle='#f2f2f2';ctx.fillRect(190,0,420,450);
